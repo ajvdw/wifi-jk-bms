@@ -38,7 +38,6 @@ wifi:
 
 captive_portal:
 
-
 external_components:
   source: github://ajvdw/esphome-jk-bms@main
   refresh: 0s
