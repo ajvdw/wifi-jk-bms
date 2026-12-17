@@ -1,5 +1,5 @@
 substitutions:
-  rx_pin: GPIO14 #D1
+  rx_pin: GPIO14
   esp_name: bmswifi
   bmsid0: bms0
   bmsid1: bms1
