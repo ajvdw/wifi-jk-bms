@@ -1,0 +1,117 @@
+substitutions:
+  rx_pin: GPIO14 #D1
+  esp_name: bmswifi
+  bmsid0: bms0
+  bmsid1: bms1
+  bmsid2: bms2
+  bmsid3: bms3
+
+esp8266:
+  board: d1_mini
+  
+esphome:
+  name: bmswifi
+  friendly_name: BmsWifi
+  project:
+    name: "ajvdw.esphome-jk-bms"
+    version: 1.0.0
+  devices:
+    - id: bms_device_0
+      name: $bmsid0
+      relation: child
+    - id: bms_device_1
+      name: $bmsid1
+      relation: child
+    - id: bms_device_2
+      name: $bmsid2
+      relation: child
+    - id: bms_device_3
+      name: $bmsid3
+      relation: child
+
+api:
+
+logger:
+  baud_rate: 0
+  level: INFO
+
+ota:
+  platform: esphome
+
+wifi:
+  ap:
+    password: ••••••••
+  #ssid: !secret wifi_ssid
+  #password: !secret wifi_password
+
+captive_portal:
+
+
+external_components:
+  source: github://ajvdw/esphome-jk-bms@main
+  refresh: 0s
+
+uart:
+  - id: uart_0
+    rx_pin: $rx_pin
+    rx_buffer_size: 384
+    baud_rate: 115200
+
+jk_rs485_monitor:
+  - id: monitor0
+    protocol_version: "JK02_32S"
+    rx_timeout: 500ms
+    uart_id: uart_0
+
+jk_rs485_bms:
+  - id: $bmsid0
+    device_id: bms_device_0
+    rs485_address: 0x00
+    jk_rs485_monitor_id: monitor0
+    update_interval: 180s
+  - id: $bmsid1
+    device_id: bms_device_1
+    rs485_address: 0x01
+    jk_rs485_monitor_id: monitor0
+    update_interval: 180s
+  - id: $bmsid2
+    device_id: bms_device_2
+    rs485_address: 0x02
+    jk_rs485_monitor_id: monitor0
+    update_interval: 180s
+  - id: $bmsid3
+    device_id: bms_device_3
+    rs485_address: 0x03
+    jk_rs485_monitor_id: monitor0
+    update_interval: 180s
+
+# One shared sensor definition, included once per BMS (fetched from the repo).
+# To add a third BMS: add a jk_rs485_bms entry + device above and one more package here.
+packages:
+  bms:
+    url: https://github.com/ajvdw/esphome-jk-bms
+    ref: main
+    refresh: 0s   # always fetch the latest version
+    files:
+      - path: jk-bms-sensors.yaml
+        vars:
+          bms_id: $bmsid0
+      - path: jk-bms-sensors.yaml
+        vars:
+          bms_id: $bmsid1
+      - path: jk-bms-sensors.yaml
+        vars:
+          bms_id: $bmsid2
+      - path: jk-bms-sensors.yaml
+        vars:
+          bms_id: $bmsid3
+
+# Not per-BMS, so they stay here
+sensor:
+  - platform: uptime
+    id: uptime_sec
+  - platform: uptime
+    name: ${esp_name} Uptime Sensor
+    id: uptime_sensor
+    update_interval: 5s
+    entity_category: diagnostic
