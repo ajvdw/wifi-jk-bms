@@ -56,6 +56,7 @@ It is configured for 2 BMS-es out of the box.
 ## Sven Hamers' Battery card in HomeAssistant
 <img src="https://raw.githubusercontent.com/ajvdw/wifi-jk-bms/refs/heads/main/media/screenshot_bms.png" height="560">
 
+I have modified Sven Hamers' Battery Card to support the adapter. In wait for the processing of the PR in the orignal repo:
 Install manually: Home Assistant → Settings → Marketplace → Add from link → `https://github.com/ajvdw/battery-pack-card` with category **Lovelace** → install **Battery Pack Card** → hard-refresh (Ctrl/Cmd+Shift+R).
 
 ## Troubleshooting
