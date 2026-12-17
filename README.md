@@ -15,6 +15,7 @@ JK BMS units hold a lot of data: individual cell voltages, temperatures, balanci
 
 ## Build one?
 <img src="https://raw.githubusercontent.com/ajvdw/wifi-jk-bms/refs/heads/main/media/diy_adapter.png" height="280">
+<img src="https://raw.githubusercontent.com/ajvdw/wifi-jk-bms/refs/heads/main/media/diy_adapter_d1.png" height="280">
 
 ## Buy one?
 
