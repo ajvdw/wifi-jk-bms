@@ -53,7 +53,7 @@ It is configured for 2 BMS-es out of the box.
 4. Open Homeassistant, the device should be discovered automatically
 5. Configure you favourite battery card
 
-## Battery card in HomeAssistant
+## Sven Hamers' Battery card in HomeAssistant
 <img src="https://raw.githubusercontent.com/ajvdw/wifi-jk-bms/refs/heads/main/media/screenshot_bms.png" height="560">
 
 Install manually: Home Assistant → Settings → Marketplace → Add from link → `https://github.com/ajvdw/battery-pack-card` with category **Lovelace** → install **Battery Pack Card** → hard-refresh (Ctrl/Cmd+Shift+R).
