@@ -56,9 +56,7 @@ It is configured for 2 BMS-es out of the box.
 ## Battery card in HomeAssistant
 <img src="https://raw.githubusercontent.com/ajvdw/wifi-jk-bms/refs/heads/main/media/screenshot_bms.png" height="560">
 
-### Install via Marketplace (recommended)
-
-Manually: Home Assistant → Settings → Marketplace → Frontend → ⋮ → Custom repositories → add `https://github.com/ajvdw/battery-pack-card` with category **Lovelace** → install **Battery Pack Card** → hard-refresh (Ctrl/Cmd+Shift+R).
+Install manually: Home Assistant → Settings → Marketplace → Add from link → `https://github.com/ajvdw/battery-pack-card` with category **Lovelace** → install **Battery Pack Card** → hard-refresh (Ctrl/Cmd+Shift+R).
 
 ## Troubleshooting
 
