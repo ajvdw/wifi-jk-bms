@@ -30,7 +30,7 @@ JK BMS units hold a lot of data: individual cell voltages, temperatures, balanci
 
 ## Wiring
 
-Provide power through USB-C
+Provide power through USB
 Connect an ethernet cable to one of the RS485 ports on the BMS
 
 <img src="https://raw.githubusercontent.com/ajvdw/wifi-jk-bms/refs/heads/main/media/bms_cable.png" height="280">
@@ -62,7 +62,7 @@ Install manually: Home Assistant → Settings → Marketplace → Add from link 
 ## Troubleshooting
 
 - **No data received:** check your cables.
-- **Garbled data:** verify baud rate (TODO) and ground connection.
+- **Garbled data:** verify baud rate (115200 bps) and ground connection.
 - **Multiple BMS units clash:** make sure each has a unique address.
 
 ## Bill of materials
