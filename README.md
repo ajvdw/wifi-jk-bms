@@ -30,8 +30,8 @@ JK BMS units hold a lot of data: individual cell voltages, temperatures, balanci
 
 ## Wiring
 
-Provide power through USB
-Connect an ethernet cable to one of the RS485 ports on the BMS
+1. Provide power through USB
+2. Connect an ethernet cable to one of the RS485 ports on the BMS
 
 <img src="https://raw.githubusercontent.com/ajvdw/wifi-jk-bms/refs/heads/main/media/bms_cable.png" height="280">
 
