@@ -1,86 +1,156 @@
-# Wifi adapter for JK BMS
+# Wi-Fi adapter for JK BMS
 
-JK BMS units hold a lot of data: individual cell voltages, temperatures, balancing state, cycle counts and capacity. Normally this is only available through the manufacturer's Bluetooth app or indirectly via an inverter display.
+An ESP8266- or ESP32-based Wi-Fi adapter that reads a JK BMS over RS485 and exposes the battery data to Home Assistant through ESPHome.
 
-<img src="https://raw.githubusercontent.com/ajvdw/wifi-jk-bms/refs/heads/main/media/wifi-adapter-jkbms.jpeg" height="280">
+<p align="center">
+  <img src="media/wifi-adapter-jkbms.jpeg" alt="Wi-Fi JK BMS adapter" height="280">
+</p>
 
-> Read data from a JK BMS over RS485 and publish it to your local network via WiFi.
+The adapter is read-only: it monitors the RS485 bus and does not send configuration or control commands to the BMS.
 
 ## Features
 
-- Reads cell voltages, pack voltage, current, SoC, temperatures and balancing status
-- Publishes data over WiFi to Home Assistant (for example).
-- Supports multiple BMS units (up to 16)
-- Support reading of values (no data is sent over modbus - sniffing only)
+- Reads battery voltage, current, power, state of charge, remaining capacity, temperature, cycles, and balancing status
+- Reads individual cell voltages and, where supported by the BMS, cell resistance and protection data
+- Supports multiple BMS units on one RS485 bus
+- Integrates with Home Assistant through ESPHome native API discovery
+- Includes a Wemos D1 mini enclosure design and ready-to-print STL
+- Includes PCB Gerber files and a schematic
 
-## Build one?
-<img src="https://raw.githubusercontent.com/ajvdw/wifi-jk-bms/refs/heads/main/media/diy_adapter_d1.png" height="280">
+## Repository layout
 
-## Buy one?
+| Path | Contents |
+| --- | --- |
+| `esphome/example_wemos_d1.yaml` | Example for an ESP8266/Wemos D1 mini, configured for two BMS units |
+| `esphome/example_esp32c3.yaml` | Example for an ESP32-C3, configured for two BMS units |
+| `esphome/example_wemos_d1_4xbms.yaml` | Example for an ESP8266/Wemos D1 mini, configured for four BMS units |
+| `schematic/` | PDF schematic |
+| `pcb/` | Gerber files for the PCB |
+| `box/` | OpenSCAD enclosure source and printable STL |
+| `media/` | Wiring and installation images |
 
-[Poll](https://github.com/ajvdw/wifi-jk-bms/issues/1)
+## Hardware
 
-## Supported hardware
+### Tested setup
 
-| Component | Tested model | Notes |
-|-----------|--------------|-------|
-| BMS | JK-BMS e.g. JK-PB2A16S20P | Firmware v14, v15, v19 tested |
-| Microcontroller | ESP32 / ESP8266  | PCB is actually a Wemos D1 shield
-| RS485 transceiver | MAX3485 PCB | 3.3 V compatible |
+| Component | Supported/tested hardware | Notes |
+| --- | --- | --- |
+| BMS | JK-BMS units using JK02 protocol, including the JK-PB2A16S20P | Firmware versions 14, 15, and 19 have been reported as working |
+| ESP8266 | Wemos D1 mini | RX pin: GPIO14 in the example |
+| ESP32 | ESP32-C3 | RX pin: GPIO2 in the example |
+| RS485 | MAX3485-compatible 3.3 V interface | The PCB is intended to be used as a Wemos D1 shield |
+
+The examples use a UART baud rate of `115200`, protocol version `JK02_32S`, and RS485 addresses `0x00` through `0x03`.
+
+> [!NOTE]
+> BMS protocol and firmware compatibility can vary between models. Start with one BMS and verify the received values before adding more units.
 
 ## Wiring
 
-1. Provide power through USB
-2. Connect an ethernet cable to one of the RS485 ports on the BMS
+The BMS RS485 interface is normally accessed with an Ethernet-style cable:
 
-<img src="https://raw.githubusercontent.com/ajvdw/wifi-jk-bms/refs/heads/main/media/bms_cable.png" height="280">
+1. Use the cable or pinout shown by your BMS model and verify the RS485 A/B polarity.
+2. Connect the RS485 A and B lines to the adapter PCB.
+3. Connect the adapter ground to the BMS ground/reference ground.
+4. Power the ESP8266 or ESP32 through USB.
 
-## Installation
+<p align="center">
+  <img src="media/bms_cable.png" alt="Example BMS cable wiring" height="280">
+</p>
 
-Once connected the module presents itself as an Wifi Access point (password = jkbmspwd).
-If the configuration screens not opens automaticallys, browse to http://192.168.4.1
+<p align="center">
+  <img src="media/diy_adapter_d1.png" alt="DIY D1 mini adapter" height="280">
+</p>
 
-## Configuration
+Do not connect battery voltage directly to the ESP8266 or ESP32 GPIO pins. Use the RS485 interface and a suitable USB or regulated supply for the controller.
 
-Change the esphome yaml configuration to meet your requirements.
-It is configured for 2 BMS-es out of the box.
+## ESPHome setup
 
-## Usage
+1. Install ESPHome through the ESPHome integration or ESPHome Device Builder.
+2. Copy the example closest to your controller:
+   - `esphome/example_wemos_d1.yaml` for one D1 mini with two BMS units
+   - `esphome/example_esp32c3.yaml` for an ESP32-C3 with two BMS units
+   - `esphome/example_wemos_d1_4xbms.yaml` for a D1 mini with four BMS units
+3. Review `rx_pin`, `rs485_address`, `update_interval`, and device names for your installation.
+4. Configure Wi-Fi secrets or uncomment and complete the static Wi-Fi entries in the YAML.
+5. Compile and flash the configuration.
 
-1. Wire the RS485 adapter to the BMS.
-2. Open the Wifi network (BMSWIFI)
-3. Configure your Wifi setting for local access
-4. Open Homeassistant, the device should be discovered automatically
-5. Configure you favourite battery card
+The ESP8266 examples use the external component and shared sensor package from `ajvdw/esphome-jk-bms`. The ESP32-C3 example contains the sensor definitions directly.
 
-## Sven Hamers' Battery card in HomeAssistant
-<img src="https://raw.githubusercontent.com/ajvdw/wifi-jk-bms/refs/heads/main/media/screenshot_bms.png" height="560">
+Example secrets used by the ESP32-C3 configuration:
 
-I have modified Sven Hamers' Battery Card to support the adapter. In wait for the processing of the PR in the orignal repo:
-Install manually: Home Assistant → Settings → Marketplace → Add from link → `https://github.com/ajvdw/battery-pack-card` with category **Lovelace** → install **Battery Pack Card** → hard-refresh (Ctrl/Cmd+Shift+R).
+```yaml
+fallback_ap_password: "change-me"
+wifi_ssid: "your-wifi"
+wifi_password: "your-password"
+```
+
+## Adding BMS units
+
+Each BMS must have a distinct RS485 address, configured from `0x00` up to `0x03` in the supplied examples.
+
+For the Wemos D1 package examples:
+
+1. Add a `jk_rs485_bms` entry for the new address.
+2. Add a matching device entry under `esphome.devices`.
+3. Add another package entry for `jk-bms-sensors.yaml` with the matching `bms_id`.
+4. Recompile and flash the configuration.
+
+For example, a third BMS address can use `rs485_address: 0x02`, a new device ID such as `bms_device_2`, and a matching BMS ID variable.
+
+## First start
+
+After flashing, the ESP will start in Wi-Fi access-point mode if it cannot connect to your configured network.
+
+1. Connect to the access point shown by the ESP configuration.
+2. Open the captive portal, usually at `http://192.168.4.1`.
+3. Enter the local Wi-Fi credentials.
+4. Reconnect the controller to the local network.
+5. Add or approve the discovered ESP device in Home Assistant.
+
+The fallback access point password and the Wi-Fi SSID are defined in the selected ESPHome YAML. Change them before deployment.
 
 ## Troubleshooting
 
-- **No data received:** check your cables.
-- **Garbled data:** verify baud rate (115200 bps) and ground connection.
-- **Multiple BMS units clash:** make sure each has a unique address.
+| Problem | Check |
+| --- | --- |
+| No entities appear | Confirm the ESPHome external component compiled, the UART is receiving data, and the BMS address is correct |
+| Garbled or incomplete readings | Verify UART RX pin, baud rate (`115200`), RS485 A/B polarity, and ground connection |
+| Only one BMS is visible | Give each BMS a unique RS485 address and add the matching ESPHome package/device entries |
+| Wi-Fi is not retained | Set `wifi_ssid` and `wifi_password` or uncomment the direct Wi-Fi fields in the YAML |
+| Connection drops to the BMS | Check cable quality, termination, power supply stability, and noisy RS485 wiring |
+
+## Enclosure
+
+`box/wemos_d1_project_box.scad` contains an OpenSCAD model for the Wemos D1 mini PCB and RJ45 jack. `box/wemos_d1_project_box.stl` is a generated STL for quick printing.
+
+The model supports `cover`, `bottom`, `both`, and `preview` output modes in the `part` variable.
+
+## PCB files
+
+The `pcb/` directory contains Gerber manufacturing files, and `schematic/` contains the board schematic PDF.
+
+## Home Assistant battery card
+
+A modified Battery Pack Card is maintained separately at [ajvdw/battery-pack-card](https://github.com/ajvdw/battery-pack-card).
+
+<p align="center">
+  <img src="media/screenshot_bms.png" alt="Battery data in Home Assistant" height="560">
+</p>
 
 ## Bill of materials
 
-- JK BMS
-- microcontroller ESP32C3 / ESP8266
-- RS485 module (MAX3485 PCB)
-- Power supply
-- USB Cable
+- JK BMS with RS485 interface
+- Wemos D1 mini or ESP32-C3
+- 3.3 V RS485 transceiver/board
+- USB power supply and cable
+- Ethernet cable or RS485 wiring
+- Optional enclosure and RJ45 connector
 
 ## Contributing
 
-Issues and pull requests are welcome. If you have a JK BMS model or firmware version not listed above, please report whether it works.
+Issues and pull requests are welcome. Include the BMS model, protocol, firmware version, controller type, ESPHome version, and example YAML used when reporting compatibility or data issues.
 
 ## License
 
-MIT
-
-## Acknowledgements
-
-- TODO: reference projects, protocol documentation, contributors
+No license file is currently included in this repository.
